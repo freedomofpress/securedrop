@@ -1,0 +1,40 @@
+name: Trace Mitigations
+on:
+  pull_request:
+    types: ["opened", "synchronize"]
+  merge_group:
+
+permissions: {}
+
+# Until freedomofpress/actionslib#105 merges, this calls the action from that
+# PR's head commit and repeats what its reusable workflow does. The workflow
+# can't be used yet because it calls the action from actionslib's main branch.
+# Once #105 merges, replace the job with:
+#
+#   trace-mitigations:
+#     permissions:
+#       contents: read
+#     uses: freedomofpress/actionslib/.github/workflows/trace-mitigations.yaml@main
+jobs:
+  trace-mitigations:
+    name: Mitigation tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # For a pull request, GitHub checks out a test commit that merges the PR into
+      # the target branch. Fetching two commits deep also gets that commit's parent,
+      # which is the target branch as it was when the PR was tested.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: freedomofpress/actionslib/act/trace-mitigations@5a5c87626b628b1da3a3f45058d85a434953be27
+        with:
+          # HEAD^1 is the target branch. Comparing it with the merge commit shows
+          # only what the PR itself changes.
+          base: >-
+            ${{ github.event_name == 'pull_request' && 'HEAD^1'
+            || github.event_name == 'merge_group' && github.event.merge_group.base_sha
+            || '' }}

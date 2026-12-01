@@ -3842,6 +3842,7 @@ def test_single_source_is_successfully_unstarred(journalist_app, test_journo, te
         assert not source.star.starred
 
 
+@pytest.mark.mitigates("MITIG17")
 @flaky(rerun_filter=utils.flaky_filter_xfail)
 @pytest.mark.parametrize("locale", get_test_locales())
 def test_journalist_session_expiration(journalist_app, test_journo, locale):
