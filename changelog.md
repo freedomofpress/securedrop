@@ -2,6 +2,65 @@
 
 ## 2.17.0~rc1
 
+### Web Applications and API
+* Sanitize control characters in log messages (#7966, #7985)
+* Validate APIv2 event IDs with `int()` (#7924)
+* Add X-Request-ID header and logs for API requests (#7887)
+* Apply consistent pattern for API query options (#7893)
+* Improve performance of API calls by avoiding heavy joins (#7865)
+
+### Admin Tools on Qubes
+* Enable AppArmor in `sd-admin` for `tor` and Tor Browser (#7988)
+* Enable remoting in Tor Browser on `sd-admin` (#7984)
+* Use system tor daemon in `sd-admin` Tor Browser (#7979)
+* Install KeepassXC database in persistent folder in `sd-admin-vault` (#7978)
+* Preload kernel modules required for encrypted USB filesystemns in `sd-admin-usb` (#7972)
+* add wrapper script for admin Tor Browser in Qubes (#7932)
+* Provision restricted `firefox-esr` on `sd-admin` for firewall setup (#7955)
+* Add Tor Browser PaX config to the `securedrop-admin-qubes` package (#7941, #7961, #7989)
+* Add `gnome-disk-utility` to `securedrop-admin-qubes` package dependencies (#7951)
+* Add `set-site-specific` script to the `securedrop-admin-qubes` package (#7941, #7956)
+* Update Ansible `qubes-config` role to modify Tor configuration directly (#7935)
+* Add Qubes service to set up the user home in `sd-admin-vault` (#7926)
+* Add `securedrop-admin-qubes` metapackage (#7909)
+
+### Operations
+* Remove server translations from `securedrop-admin` package (#7971)
+* Add `openssh-client` to  `securedrop-admin` package dependencies (#7934)
+* Fix bugs in `migrate-to-deb.sh` (#7931)
+* Create SecureDrop Workstation config as part of `securedrop-admin localconfig` (#7918)
+* Remove checks for v2 onion services from OSSEC config (#7878)
+* Fix error message in Ansible `tails-config` role (#7891)
+
+### Development
+* Ignore `RUSTSEC-2026-0543` alert (#7987)
+* Fix Tor Browser tests (#7981)
+* Remove unused Codecov integration (#7939)
+* Create the `build/` directory automatically (#7933)
+* Build and push nightlies for server and admin packages (#7914)
+* Enable Debian compiler hardening flags (#7922)
+* Clean up `admin/setup.py` metadata (#7910)
+* Test `securedrop-admin` in staging CI (#7919)
+* Update CI to build admin packages in Debian 13 (#7913)
+* Speed up `make build-debs-admin` (#7911)
+* Fix warning message in `loadfixeddata.py` (#7904)
+* Update APIv2 documentation (#7902)
+* Update `zizmor` from 0.10.0 to 1.30.0 and use pinned hashes for Gihub Actions (#7888, #7906)
+* Update readme to add docker installation instructions (#7786)
+* Add k8s manifest rebuild jobs for demo site (#7894)
+* Use Debian 13 images in CI (#7892)
+* Add option to reuse reply keys in `loaddata.py` (#7877)
+* Write SecureDrop Workstation config to disk when using `make dev-tor` (#7869)
+* Enable dependency cooldowns within uv (#7856)
+* Update passphrase-less test key to a version without a SHA-1 signature (#7882)
+* Dependency updates:
+  * `uv` from 0.11.18 to 0.13.5, `certifi` from 2024.7.4 to 2026.10.19 (#7959, #7965)
+  * `anyhow` from 1.0.93 to 1.0.103 (#7879)
+  * Rust from 1.90.0 to 1.96.0, `rustup` from 1.28.2 to 1.29.0, `pyo3` from 0.24.1 to 0.29.0 (#7873)
+  * Github Actions `checkout` from 6 to 7.0.1 (#7855, #7875, #7896)
+  * Github Actions `cache` from 5.0.5 to 6.1.0 (#7880)
+  * Github Actions `setup-python` from 6 to 7 (#7897)
+
 
 ## 2.16.2
 
