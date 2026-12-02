@@ -3,6 +3,20 @@
 ignore = [
     # CVE-2025-67897 in Sequoia, we don't decrypt packets from attackers (just journalists)
     "RUSTSEC-2025-0136",
+    # CVE-2026-115837 in Sequoia, we don't handle any packets from attackers (just journalists)
+    "RUSTSEC-2026-0613",
+    # CVE-2026-115839 in Sequoia, we don't use attacker-controlled pubkeys anywhere
+    "RUSTSEC-2026-0612",
+    # CVE-2026-115836 in Sequoia, we don't parse attacker-controlled blocks anywhere (just journalists)
+    "RUSTSEC-2026-0611",
+    # CVE-2026-115835 in Sequoia, we don't parse attacker-controlled blocks anywhere (just journalists)
+    "RUSTSEC-2026-0610",
+    # CVE-2026-115838 in Sequoia, we don't verify signatures
+    "RUSTSEC-2026-0615",
+    # CVE-2026-115834 in Sequoia, we don't use attacker-controlled pubkeys anywhere
+    "RUSTSEC-2026-0614",
+    # CVE-2026-115841 in Sequoia, we don't use attacker-controlled pubkeys anywhere
+    "RUSTSEC-2026-0609",
     # chrono is unmaintained, which is fine for now until sequoia
     # moves to something else
     "RUSTSEC-2026-0543",
