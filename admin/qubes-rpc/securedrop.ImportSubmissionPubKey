@@ -1,0 +1,117 @@
+#!/usr/share/securedrop-admin/venv/bin/python3
+"""
+SecureDrop qrexec service: securedrop.ImportSubmissionPubKey
+
+Runs in sd-admin, called from dom0. Takes the Submission Key's public key
+from stdin or, if dom0 sends none, asks the user to pick it in sd-admin-usb
+(via securedrop.SelectFileGetContents). Validates it with securedrop-admin's
+validate-gpg-key.sh and configures securedrop-admin to use it.
+"""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import BinaryIO
+
+from securedrop_admin import CONFIG_PATH, SiteConfig
+
+# Relative to CONFIG_PATH, as securedrop-admin expects in site-specific
+PUB_KEY_FILE_NAME = "SecureDrop.asc"
+PUB_KEY_PATH = Path(CONFIG_PATH) / PUB_KEY_FILE_NAME
+VALIDATE_KEY_SCRIPT = "/usr/bin/validate-gpg-key.sh"
+
+# Tells dom0 to ask the user before calling again with "overwrite"
+KEY_EXISTS_EXIT_CODE = 2
+
+# An armored RSA 4096 public key is a few KiB
+MAX_KEY_SIZE = 64 * 1024
+
+
+class KeyImportError(Exception):
+    pass
+
+
+def configured_key() -> str | None:
+    """Get the public key file configured, if any"""
+    site_config = SiteConfig()
+    if not site_config.exists():
+        return None
+    # An empty site-specific loads as None
+    config = site_config.load(validate=False) or {}
+    return config.get("securedrop_app_gpg_public_key")
+
+
+def read_untrusted_key(stream: BinaryIO) -> bytes:
+    # Don't read more than needed from an untrusted source
+    untrusted_data = stream.read(MAX_KEY_SIZE + 1)
+    if len(untrusted_data) > MAX_KEY_SIZE:
+        raise KeyImportError("the key is too large to be a public key")
+    return untrusted_data
+
+
+def get_untrusted_key() -> bytes:
+    """
+    Ask sd-admin-usb for the contents of the file the user picks. The qrexec
+    policy in dom0 sends @default calls of this service to sd-admin-usb.
+    """
+    with subprocess.Popen(
+        ["qrexec-client-vm", "@default", "securedrop.SelectFileGetContents"],
+        stdout=subprocess.PIPE,
+    ) as proc:
+        untrusted_data = read_untrusted_key(proc.stdout)
+    if proc.returncode != 0:
+        raise KeyImportError("no file selected")
+    return untrusted_data
+
+
+def validate_key(untrusted_data: bytes) -> str:
+    """
+    Run the same check that securedrop-admin runs on sdconfig and install,
+    which also finds the key's fingerprint
+    """
+    with tempfile.TemporaryDirectory() as tmpdir:
+        # validate-gpg-key.sh takes a file
+        key_file = Path(tmpdir) / "SecureDrop.asc"
+        key_file.write_bytes(untrusted_data)
+        result = subprocess.run(
+            [VALIDATE_KEY_SCRIPT, str(key_file)], capture_output=True, text=True, check=False
+        )
+    if result.returncode != 0:
+        failures = [line for line in result.stdout.splitlines() if line.startswith("Failed!")]
+        raise KeyImportError(" ".join(failures) or "selected key failed validation")
+    match = re.search(r"^\s*Fingerprint: ([0-9A-F]{40})$", result.stdout, re.MULTILINE)
+    if not match:
+        raise KeyImportError("could not find the key's fingerprint")
+    return match.group(1)
+
+
+def main() -> None:
+    overwrite = os.environ.get("QREXEC_SERVICE_ARGUMENT") == "overwrite"
+    existing_key = configured_key()
+    if existing_key and not overwrite:
+        print(f"sd-admin already has a Submission Key: {existing_key}", file=sys.stderr)
+        sys.exit(KEY_EXISTS_EXIT_CODE)
+
+    try:
+        # Receive from dom0/trusted stdin or fetch from another untrusted qube
+        untrusted_data = read_untrusted_key(sys.stdin.buffer) or get_untrusted_key()
+        fingerprint = validate_key(untrusted_data)
+    except KeyImportError as e:
+        sys.exit(f"Error: {e}")
+
+    PUB_KEY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PUB_KEY_PATH.write_bytes(untrusted_data)
+    for key, value in [
+        ("securedrop_app_gpg_fingerprint", fingerprint),
+        ("securedrop_app_gpg_public_key", PUB_KEY_FILE_NAME),
+    ]:
+        subprocess.run(["securedrop-set-site-specific", key, value], check=True)
+
+    print(f"Imported Submission Key with fingerprint: {fingerprint}")
+
+
+if __name__ == "__main__":
+    main()

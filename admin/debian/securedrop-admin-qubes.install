@@ -4,3 +4,5 @@ paxctld/firefox-esr.conf /etc/paxctld.d/
 firefox/policies.json /etc/firefox/policies/
 applications/*.desktop /usr/share/applications
 modules-load/crypt-support.conf /etc/modules-load.d/
+qubes-rpc/securedrop.ImportSubmissionPubKey /etc/qubes-rpc/
+qubes-rpc/securedrop.SelectFileGetContents /etc/qubes-rpc/

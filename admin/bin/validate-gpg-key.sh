@@ -2,6 +2,8 @@
 # shellcheck disable=SC2317
 # Verifies a key at at given path matches a fingerprint
 # Does so by importing the key into gpg2 and checking output
+# Without a fingerprint, the file must hold exactly one public key, whose
+# fingerprint is used (and printed)
 #
 # Exit codes
 # 0 - fingerprint matches key
@@ -11,14 +13,14 @@ set -o pipefail
 
 
 # Validate arguments passed to script.
-if [[ $# -ne 2 ]]; then
-    printf "Usage: %s <pubkey_file> <full_fingerprint>\n" "$(basename "$0")"
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+    printf "Usage: %s <pubkey_file> [<full_fingerprint>]\n" "$(basename "$0")"
     exit 1
 fi
 
 # Parse arguments for use below.
 declare -r key_location="$1"
-declare -r fingerprint="$2"
+fingerprint="${2:-}"
 
 # Create temporary GPG config dir. Doing so allows us to test the key import
 # strategy and perform fingerprint/pubkey validation without polluting
@@ -63,6 +65,14 @@ printf "Validating that specified key does not contain private key.\n"
 if grep -q "BEGIN PGP PRIVATE KEY" "${key_location}"; then
     printf "Failed! Key specified %s contains private key!\n" "${key_location}"
     exit 1
+fi
+
+if [[ -z "${fingerprint}" ]]; then
+    if [[ $(gpg2 --with-colons --list-keys | grep -c "^pub:") -ne 1 ]]; then
+        printf "Failed! Key specified %s must contain exactly one public key.\n" "${key_location}"
+        exit 1
+    fi
+    fingerprint="$(gpg2 --with-colons --list-keys | awk -F: '/^fpr:/ && !found {print $10; found=1}')"
 fi
 
 printf "Validating fingerprint and public key key match...\n"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# SecureDrop qrexec service that asks the user to pick a file (e.g.
+# on an unlocked USB drive) and returns its contents to the caller.
+#
+# Like qubes.SelectFile, but returns the file's contents instead of its
+# path, so the caller never needs any other access to this qube.
+set -e
+
+path="$(zenity --title="Select file" --file-selection 2>/dev/null)"
+exec cat -- "$path"
