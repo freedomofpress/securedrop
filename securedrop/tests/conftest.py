@@ -42,6 +42,9 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "pagelayout: Tests which verify page layout")
+    config.addinivalue_line(
+        "markers", "mitigates(*ids): Threat-model mitigation IDs that this test checks"
+    )
 
 
 def pytest_collection_modifyitems(config, items):

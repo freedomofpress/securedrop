@@ -65,6 +65,7 @@ class TestTwoFactorInJournalistApp:
                     test_journo["username"], test_journo["password"], token_for_second_login
                 )
 
+    @pytest.mark.mitigates("MITIG19")
     def test_rejects_already_used_totp_token_after_failed_login(self, journalist_app, test_journo):
         # Given a journalist that previously logged in using a specific 2fa token
         token = TOTP(test_journo["otp_secret"]).now()

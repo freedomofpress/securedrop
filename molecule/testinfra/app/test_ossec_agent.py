@@ -33,6 +33,7 @@ def test_hosts_duplicate(host):
     assert host.check_output("uniq --repeated /etc/hosts") == ""
 
 
+@pytest.mark.mitigates("MITIG5")
 def test_ossec_agent_installed(host):
     """Check that ossec-agent package is present"""
     assert host.package("securedrop-ossec-agent").is_installed
