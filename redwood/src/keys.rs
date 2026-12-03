@@ -50,7 +50,9 @@ pub(crate) fn secret_key_from_cert(
     }
 
     // No key found, try again with a null policy
-    let null = NullPolicy::new();
+    // SAFETY: NullPolicy::new() is marked unsafe as a warning that it accepts
+    // everything; it's only used here to find a key for decryption.
+    let null = unsafe { NullPolicy::new() };
     let key = cert
         .keys()
         .secret()
