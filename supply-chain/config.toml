@@ -24,17 +24,9 @@ url = "https://raw.githubusercontent.com/freedomofpress/securedrop-supply-chain/
 [imports.zcash]
 url = "https://raw.githubusercontent.com/zcash/rust-ecosystem/main/supply-chain/audits.toml"
 
-[policy.android-tzdata]
-criteria = []
-notes = "Android-only"
-
 [policy.hermit-abi]
 criteria = []
 notes = "Hermit OS-only"
-
-[policy.iana-time-zone-haiku]
-criteria = []
-notes = "Haiku OS-only"
 
 [policy.js-sys]
 criteria = []
@@ -59,10 +51,6 @@ notes = "WASM-only"
 criteria = []
 notes = "WASM-only"
 
-[policy.wasm-bindgen-backend]
-criteria = []
-notes = "WASM-only"
-
 [policy.wasm-bindgen-macro]
 criteria = []
 notes = "WASM-only"
@@ -84,10 +72,6 @@ criteria = []
 notes = "Windows-only"
 
 [policy.winapi-x86_64-pc-windows-gnu]
-criteria = []
-notes = "Windows-only"
-
-[policy.windows-core]
 criteria = []
 notes = "Windows-only"
 
