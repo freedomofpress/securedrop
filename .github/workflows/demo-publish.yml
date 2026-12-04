@@ -4,7 +4,6 @@ name: Publish Demo
 on:
   push:
     branches: ["develop"]
-    tags: ["**"]  # run for all tags
 
 jobs:
   build:
