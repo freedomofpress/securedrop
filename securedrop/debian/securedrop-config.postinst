@@ -12,9 +12,33 @@ update_release_prompt() {
     sed -i 's/Prompt=.*/Prompt=never/' "$upgrade_config"
 }
 
+# Add post-quantum key exchange (sntrup761x25519, OpenSSH 8.5+) to the sshd
+# config of existing installs; new installs get it from the Ansible template.
+# Only the exact line our template shipped is changed, and only if sshd
+# accepts the result, so a hand-edited or unexpected config is left alone.
+update_sshd_kex() {
+    set -e
+    sshd_config='/etc/ssh/sshd_config'
+    old_kex='KexAlgorithms curve25519-sha256@libssh.org,diffie-hellman-group-exchange-sha256'
+    new_kex='KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256@libssh.org,diffie-hellman-group-exchange-sha256'
+    if [ -f "$sshd_config" ] && grep -qxF "$old_kex" "$sshd_config"; then
+        tmp_config=$(mktemp)
+        sed "s/^${old_kex}\$/${new_kex}/" "$sshd_config" > "$tmp_config"
+        # sshd -t needs the privilege separation directory, which is absent
+        # while socket-activated ssh.service has not started yet.
+        mkdir -p /run/sshd
+        if sshd -t -f "$tmp_config"; then
+            cat "$tmp_config" > "$sshd_config"  # keeps owner and mode
+            systemctl try-reload-or-restart ssh.service
+        fi
+        rm -f "$tmp_config"
+    fi
+}
+
 case "$1" in
     configure)
     update_release_prompt
+    update_sshd_kex
     # Configuration required for unattended-upgrades
     cp /opt/securedrop/20auto-upgrades /etc/apt/apt.conf.d/
     cp /opt/securedrop/50unattended-upgrades /etc/apt/apt.conf.d/
