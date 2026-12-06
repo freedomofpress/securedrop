@@ -117,6 +117,7 @@ jobs:
           persist-credentials: false
       - name: Install dependencies
         run: |
+          apt-get update && apt-get install -y libclang-dev
           rustup component add rustfmt
           rustup component add clippy
       - name: Lint and test Rust code
