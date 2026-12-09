@@ -310,6 +310,15 @@ class SiteConfig:
 
         self.desc: list[_DescEntryType] = [
             (
+                "admin_ip",
+                "10.20.1.2",
+                str,
+                "Admin Workstation IPv4 address as defined in firewall",
+                SiteConfig.ValidateIP(),
+                None,
+                lambda config: True,
+            ),
+            (
                 "ssh_users",
                 "sdadmin",
                 str,

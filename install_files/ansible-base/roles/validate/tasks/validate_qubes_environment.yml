@@ -23,6 +23,15 @@
       The file `/rw/config/rc.local` is missing. Using SecureDrop in Debian
       requires using Qubes.
 
+- name: Check that the Admin Workstation IP address site-specific variable is defined
+  assert:
+    that:
+      - admin_ip is defined
+      - admin_ip is string
+      - admin_ip | ipaddr('address')
+    msg: >-
+      The Admin Workstation IP address is not defined - please run 'securedrop-admin sdconfig' to set it and try again
+
 - name: Check for v3 SSH auth files
   stat:
     path: "{{ config_path }}/{{ item }}"
