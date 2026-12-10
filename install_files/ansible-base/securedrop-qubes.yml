@@ -17,6 +17,7 @@
       debug:
         msg: >-
           Successfully configured Tor for SecureDrop administration!
+          Source and Journalist Interfaces are accessible via the bookmarks bar.
 
           {% if find_v3_aths_info_result.matched > 1 %}
           SSH aliases are set up. You can use them with 'ssh app' and 'ssh mon'.

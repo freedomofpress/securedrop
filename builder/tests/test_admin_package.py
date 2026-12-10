@@ -19,7 +19,6 @@ def test_admin_paths_are_present():
     wanted_files = [
         "/usr/bin/securedrop-admin",
         "/usr/bin/validate-gpg-key.sh",
-        "/usr/bin/securedrop-web-open",
         "/usr/share/securedrop-admin/ansible-base/",
         "/usr/share/securedrop-admin/i18n.json",
         "/usr/share/securedrop-admin/venv/",
@@ -60,8 +59,7 @@ def test_admin_qubes_paths_are_present():
         "/usr/lib/systemd/system/securedrop-torbrowser-pax.service",
         "/etc/firefox/policies/policies.json",
         "/etc/modules-load.d/crypt-support.conf",
-        "/usr/share/applications/press.freedom.SecureDropSourceInterface.desktop",
-        "/usr/share/applications/press.freedom.SecureDropJournalistInterface.desktop",
+        "/usr/share/applications/press.freedom.SecureDropTorBrowser.desktop",
         "/usr/share/applications/press.freedom.SecureDropSshApp.desktop",
         "/usr/share/applications/press.freedom.SecureDropSshMon.desktop",
     ]
