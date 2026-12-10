@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Terminal=false
+Categories=Network;WebBrowser;
+Icon=torbrowser
+Name=Tor Browser
+Exec=env TOR_PROVIDER=none TOR_SOCKS_HOST=127.0.0.1 TOR_SOCKS_PORT=9050 torbrowser-launcher

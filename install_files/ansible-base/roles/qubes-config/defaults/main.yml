@@ -4,3 +4,6 @@ qube_home: "/home/user"
 
 # Directory containing Ansible config, including site-specific customizations.
 qube_config_ansible_base: "{{ role_path }}/../.."
+
+# Tor Browser install directory, as managed by torbrowser-launcher
+qube_tor_browser_distribution_dir: "{{ qube_home }}/.local/share/torbrowser/tbb/x86_64/tor-browser/Browser/distribution"

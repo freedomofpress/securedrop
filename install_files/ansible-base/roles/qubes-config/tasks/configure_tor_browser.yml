@@ -1,0 +1,41 @@
+---
+# Configures Tor Browser: bookmarks Source and JOurnalist Interfaces.
+
+- name: Look up Source Interface URL.
+  command: grep -Po -m1 '[a-z2-7]{56}\.onion' "{{ config_path }}/app-sourcev3-ths"
+  changed_when: false
+  register: source_iface
+
+- name: Look up Journalist Interface URL.
+  command: awk -F ':' 'NR==1 {print $1 ".onion"}' "{{ config_path }}/app-journalist.auth_private"
+  changed_when: false
+  register: journalist_iface
+
+- name: Verify that the URLs are valid
+  assert:
+    that:
+      - source_iface.stdout is match('^[a-z2-7]{56}\.onion$')
+      - journalist_iface.stdout is match('^[a-z2-7]{56}\.onion$')
+
+- name: Create Tor Browser distribution directory
+  file:
+    state: directory
+    path: "{{ qube_tor_browser_distribution_dir }}"
+    mode: "0700"
+
+- name: Configure Tor Browser bookmarks
+  copy:
+    content: "{{ tor_browser_policies | to_nice_json(indent=2) }}\n"
+    dest: "{{ qube_tor_browser_distribution_dir }}/policies.json"
+    mode: "0600"
+  vars:
+    tor_browser_policies:
+      policies:
+        DisplayBookmarksToolbar: "always"
+        Bookmarks:
+          - Title: "Source Interface"
+            URL: "http://{{ source_iface.stdout }}"
+            Placement: "toolbar"
+          - Title: "Journalist Interface"
+            URL: "http://{{ journalist_iface.stdout }}"
+            Placement: "toolbar"
