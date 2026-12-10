@@ -5,4 +5,6 @@
 
 - include_tasks: create_sdw_config.yml
 
+- include_tasks: configure_tor_browser.yml
+
 - include_tasks: create_ssh_aliases.yml
