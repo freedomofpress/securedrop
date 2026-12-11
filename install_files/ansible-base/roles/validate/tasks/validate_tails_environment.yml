@@ -12,6 +12,18 @@
     msg: >-
       SecureDrop requires Tails 6 or greater for workstation environments.
 
+# If this is an admin workstation, we should check that we have access to the IP for
+# potential use in iptables
+- name: Check that the Admin Workstation IP address site-specific variable is defined
+  assert:
+    that:
+      - admin_ip is defined
+      - admin_ip is string
+      - admin_ip | ipaddr('address')
+    msg: >-
+      The Admin Workstation IP address is not defined - please run 'securedrop-admin sdconfig' to set it and try again
+  when: enable_ssh_over_tor is defined
+
 - name: Check for persistence volume.
   stat:
     path: "{{ item }}"

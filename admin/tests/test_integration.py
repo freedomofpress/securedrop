@@ -13,7 +13,8 @@ ANSIBLE_BASE = "/usr/share/securedrop-admin/ansible-base/"
 ANSI_ESCAPE = re.compile(r"\x1B\[[0-?]*[ -/]*[@-~]")
 SECUREDROP_ADMIN_CMD = "/usr/bin/securedrop-admin"
 
-OUTPUT1 = f"""app_hostname: app
+OUTPUT1 = f"""admin_ip: 10.20.1.2
+app_hostname: app
 app_ip: 10.20.2.2
 config_path: {str(Path.home())}/.config/securedrop-admin
 daily_reboot_time: 5
@@ -47,7 +48,8 @@ smtp_relay_port: 587
 ssh_users: sdadmin
 """
 
-JOURNALIST_ALERT_OUTPUT = f"""app_hostname: app
+JOURNALIST_ALERT_OUTPUT = f"""admin_ip: 10.20.1.2
+app_hostname: app
 app_ip: 10.20.2.2
 config_path: {str(Path.home())}/.config/securedrop-admin
 daily_reboot_time: 5
@@ -81,7 +83,8 @@ smtp_relay_port: 587
 ssh_users: sdadmin
 """
 
-HTTPS_OUTPUT_NO_POW = f"""app_hostname: app
+HTTPS_OUTPUT_NO_POW = f"""admin_ip: 10.20.1.2
+app_hostname: app
 app_ip: 10.20.2.2
 config_path: {str(Path.home())}/.config/securedrop-admin
 daily_reboot_time: 5
@@ -124,6 +127,11 @@ def setup_function(function):
 
 def teardown_function(function):
     shutil.rmtree(CONFIG_DIR)
+
+
+def verify_admin_ip_prompt(child):
+    child.expect(rb"Admin Workstation IPv4 address as defined in firewall:")
+    assert ANSI_ESCAPE.sub("", child.buffer.decode("utf-8")).strip() == "10.20.1.2"
 
 
 def verify_username_prompt(child):
@@ -280,6 +288,8 @@ def test_install_with_no_config():
 
 def test_sdconfig_on_first_run():
     child = pexpect.spawn(f"{SECUREDROP_ADMIN_CMD} --force sdconfig")
+    verify_admin_ip_prompt(child)
+    child.sendline("")
     verify_username_prompt(child)
     child.sendline("")
     verify_reboot_prompt(child)
@@ -343,6 +353,8 @@ def test_sdconfig_on_first_run():
 
 def test_sdconfig_enable_journalist_alerts():
     child = pexpect.spawn(f"{SECUREDROP_ADMIN_CMD} --force sdconfig")
+    verify_admin_ip_prompt(child)
+    child.sendline("")
     verify_username_prompt(child)
     child.sendline("")
     verify_reboot_prompt(child)
@@ -410,6 +422,8 @@ def test_sdconfig_enable_journalist_alerts():
 
 def test_sdconfig_enable_https_disable_pow_on_source_interface():
     child = pexpect.spawn(f"{SECUREDROP_ADMIN_CMD} --force sdconfig")
+    verify_admin_ip_prompt(child)
+    child.sendline("")
     verify_username_prompt(child)
     child.sendline("")
     verify_reboot_prompt(child)
