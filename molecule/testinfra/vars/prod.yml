@@ -29,8 +29,8 @@ mon_ip: 10.20.3.2
 app_ip: 10.20.2.2
 
 pip_deps:
+  # version is read from securedrop/requirements/requirements.txt
   - name: 'Flask'
-    version: '2.0.3'
 
 tor_services:
   - name: journalistv3
