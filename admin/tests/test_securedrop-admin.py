@@ -487,6 +487,7 @@ class TestSiteConfig:
             assert config["dependent_question"] == "default_value"
 
     verify_prompt_ssh_users = verify_desc_consistency
+    verify_prompt_admin_ip = verify_desc_consistency
     verify_prompt_app_ip = verify_desc_consistency
     verify_prompt_monitor_ip = verify_desc_consistency
     verify_prompt_app_hostname = verify_desc_consistency
