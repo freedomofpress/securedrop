@@ -7,6 +7,7 @@ Vars should be placed in `testinfra/vars/<hostname>.yml`.
 """
 
 import os
+import re
 from typing import Any
 
 import testutils
@@ -14,6 +15,29 @@ import yaml
 
 # The config tests target staging by default.
 target_host = os.environ.get("SECUREDROP_TESTINFRA_TARGET_HOST", "staging")
+
+# The requirements installed into the securedrop-app-code virtualenv
+APP_CODE_REQUIREMENTS = os.path.join(
+    os.path.dirname(__file__), "../../securedrop/requirements/requirements.txt"
+)
+
+
+def _normalize_package_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def pinned_version(package: str, requirements: str = APP_CODE_REQUIREMENTS) -> str:
+    """
+    Return the version of a package that is pinned in a requirements file,
+    so that the expected version doesn't have to be kept in sync by hand.
+    """
+    with open(requirements) as f:
+        for line in f:
+            name, sep, version = line.partition("==")
+            if sep and _normalize_package_name(name.strip()) == _normalize_package_name(package):
+                # Drop the line continuation before the hashes
+                return version.split()[0]
+    raise ValueError(f"{package} is not pinned in {requirements}")
 
 
 def securedrop_import_testinfra_vars(hostname, with_header=False):
@@ -31,6 +55,10 @@ def securedrop_import_testinfra_vars(hostname, with_header=False):
     hostvars["securedrop_venv_site_packages"] = hostvars["securedrop_venv_site_packages"].format(
         "3.8"
     )
+
+    for pip_dep in hostvars.get("pip_deps", []):
+        if "version" not in pip_dep:
+            pip_dep["version"] = pinned_version(pip_dep["name"])
 
     # If the tests are run against a production environment, check local config
     # and override as necessary.
