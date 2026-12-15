@@ -57,6 +57,7 @@ def test_admin_qubes_paths_are_present():
         "/etc/paxctld.d/firefox-esr.conf",
         "/usr/lib/systemd/system/securedrop-torbrowser-pax.path",
         "/usr/lib/systemd/system/securedrop-torbrowser-pax.service",
+        "/usr/bin/securedrop-tor-browser",
         "/etc/firefox/policies/policies.json",
         "/etc/modules-load.d/crypt-support.conf",
         "/usr/share/applications/press.freedom.SecureDropTorBrowser.desktop",
