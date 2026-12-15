@@ -104,6 +104,7 @@ def test_twofactor_disabled_on_tty(host):
     assert "pam_ecryptfs.so unwrap" not in pam_auth_file
 
 
+@pytest.mark.mitigates("MITIG20")
 @pytest.mark.parametrize(
     "sshd_opts",
     [
