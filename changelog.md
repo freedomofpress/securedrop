@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.17.0~rc2
+
+* Remove SVS section from admin KeePassXC template (#8011)
+* Set Admin Workstation IP correctly on Qubes for firewall rules (#8008)
+* Use Tor Browser bookmarks, allow accessing online SecureDrop docs (#8012)
+
 ## 2.17.0~rc1
 
 ### Web Applications and API
