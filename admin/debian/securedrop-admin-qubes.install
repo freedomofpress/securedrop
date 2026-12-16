@@ -1,4 +1,5 @@
 bin/securedrop-set-site-specific /usr/bin
+bin/securedrop-tor-browser /usr/bin
 paxctld/torbrowser.conf /etc/paxctld.d/
 paxctld/firefox-esr.conf /etc/paxctld.d/
 firefox/policies.json /etc/firefox/policies/
