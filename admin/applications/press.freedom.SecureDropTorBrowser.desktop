@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Terminal=false
+Categories=Network;WebBrowser;
+Icon=torbrowser
+Name=SecureDrop Admin Tor Browser
+Exec=securedrop-tor-browser

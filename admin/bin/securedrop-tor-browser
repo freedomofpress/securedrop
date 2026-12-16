@@ -1,0 +1,92 @@
+#!/usr/share/securedrop-admin/venv/bin/python3
+"""
+Launch Tor Browser for SecureDrop Admin Workstation usage.
+
+Configures bookmarks for documentation and the Source + Journalist Interfaces.
+"""
+
+import json
+import os
+import platform
+import re
+import sys
+from pathlib import Path
+
+CONFIG_PATH = Path(
+    os.environ.get("SECUREDROP_ADMIN_CONFIG_PATH", Path.home() / ".config/securedrop-admin")
+)
+DISTRIBUTION_DIR = (
+    Path.home()
+    / ".local/share/torbrowser/tbb"
+    / platform.machine()
+    / "tor-browser/Browser/distribution"
+)
+DOCS_URL = "http://dftlffjdogaragaxkc6jqxpo77s7rrngimyoq7uuq3clowhmttblcoyd.onion"
+ONION_RE = re.compile(r"[a-z2-7]{56}\.onion")
+
+
+def read_onion(name: str) -> str | None:
+    """
+    Return the address of the source or journalist interface, if configured
+    """
+    if name == "source":
+        path = CONFIG_PATH / "app-sourcev3-ths"
+    else:
+        path = CONFIG_PATH / "app-journalist.auth_private"
+    try:
+        text = path.read_text()
+    except FileNotFoundError:
+        return None
+
+    if name == "source":
+        match = ONION_RE.search(text)
+        if not match:
+            return None
+        onion = match.group(0)
+    else:
+        onion = text.split("\n", 1)[0].split(":", 1)[0] + ".onion"
+
+    if ONION_RE.fullmatch(onion):
+        return onion
+    print(
+        f"Warning: could not parse a valid {name} onion address, skipping bookmark",
+        file=sys.stderr,
+    )
+    return None
+
+
+def bookmark(title: str, url: str) -> dict[str, str]:
+    return {"Title": title, "URL": url, "Placement": "toolbar"}
+
+
+def write_policies() -> None:
+    bookmarks = []
+    if source := read_onion("source"):
+        bookmarks.append(bookmark("Source Interface", f"http://{source}"))
+    if journalist := read_onion("journalist"):
+        bookmarks.append(bookmark("Journalist Interface", f"http://{journalist}"))
+    bookmarks.append(bookmark("SecureDrop Documentation", DOCS_URL))
+    policies = {"policies": {"DisplayBookmarksToolbar": "always", "Bookmarks": bookmarks}}
+
+    DISTRIBUTION_DIR.mkdir(parents=True, exist_ok=True)
+    policies_file = DISTRIBUTION_DIR / "policies.json"
+    policies_file.write_text(json.dumps(policies, indent=2) + "\n")
+    policies_file.chmod(0o600)
+
+
+def main() -> None:
+    write_policies()
+    # Use the system tor instead of Tor Browser's bundled tor, since it already
+    # has the onion service client auth credentials (see qubes-config role).
+    # TOR_PROVIDER=none is required because the system tor has no control port.
+    env = {
+        **os.environ,
+        "TOR_PROVIDER": "none",
+        "TOR_SOCKS_HOST": "127.0.0.1",
+        "TOR_SOCKS_PORT": "9050",
+    }
+    os.execvpe("torbrowser-launcher", ["torbrowser-launcher", *sys.argv[1:]], env)  # noqa: S606
+
+
+if __name__ == "__main__":
+    main()

@@ -18,6 +18,8 @@ const GETTEXT_DOMAIN = 'messages';
 const Domain = Gettext.domain(GETTEXT_DOMAIN);
 const _ = Domain.gettext;
 
+const source_interface_address = "{{ source_iface.stdout }}";
+const journalist_interface_address = "{{ journalist_iface.stdout }}";
 const app_server_hostname = "{{ app_hostname|default('app') }}";
 const mon_server_hostname = "{{ monitor_hostname|default('mon') }}";
 
@@ -62,12 +64,12 @@ class Indicator extends PanelMenu.Button {
 
         let source = new PopupMenu.PopupMenuItem(_('Launch Source Interface'));
         source.connect('activate', () => {
-            Util.spawn(['/usr/bin/securedrop-web-open', 'source']);
+            Util.spawn(['/usr/local/bin/tor-browser', source_interface_address]);
         });
         
         let journalist = new PopupMenu.PopupMenuItem(_('Launch Journalist Interface'));
         journalist.connect('activate', () => {
-            Util.spawn(['/usr/bin/securedrop-web-open', 'journalist']);
+            Util.spawn(['/usr/local/bin/tor-browser', journalist_interface_address]);
         });
         
         let admin_label = new St.Label({
