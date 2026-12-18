@@ -65,7 +65,9 @@ scenario:
     - destroy
     - create
     - converge
-    - verify
+    # testinfra runs at the end of side_effect, through
+    # devops/scripts/run_prod_testinfra like on an admin workstation. The
+    # verifier below is still used by `make testinfra`.
     - side_effect
 verifier:
   name: testinfra
