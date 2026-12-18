@@ -9,6 +9,9 @@
     molecule_instance_config: "{{ lookup('env', 'MOLECULE_INSTANCE_CONFIG') }}"
     securedrop_admin: /usr/bin/securedrop-admin
     admin_home: "{{ lookup('env', 'HOME') }}"
+    admin_user: "{{ lookup('env', 'USER') }}"
+    # Fingerprint of test_journalist_key.pub, as in group_vars/staging.yml
+    submission_key_fpr: 65A1B5FF195B56353CC63DFFCC40EF1228271441
     admin_config_path: "{{ admin_home }}/.config/securedrop-admin"
     # Reset environment variables so we're mimicking the packaged environment
     # and not this playbook.
@@ -65,6 +68,14 @@
           ssh_users: {{ ssh_user }}
           config_path: {{ admin_config_path }}
           ansible_ssh_private_key_file: {{ identity_file }}
+          # Needed by qubesconfig
+          admin_ip: 127.0.0.1
+          app_hostname: app-staging
+          monitor_hostname: mon-staging
+          enable_ssh_over_tor: false
+          securedrop_app_gpg_fingerprint: {{ submission_key_fpr }}
+          qube_user: {{ admin_user }}
+          qube_home: {{ admin_home }}
 
     - name: Gather logs and take a backup via the packaged CLI
       command:
@@ -96,3 +107,52 @@
       loop: "{{ admin_cli_artifacts.results }}"
       loop_control:
         label: "{{ item.item.name }}"
+
+    # qubesconfig refuses to run outside of a Qubes qube, which it detects by
+    # the presence of /rw/config/rc.local.
+    - name: Pretend to be a Qubes qube for qubesconfig
+      become: true
+      file:
+        path: "{{ item.path }}"
+        state: "{{ item.state }}"
+        mode: "0755"
+      loop:
+        - {path: /rw/config, state: directory}
+        - {path: /rw/config/rc.local, state: touch}
+
+    - name: Configure the admin environment via the packaged CLI
+      command:
+        argv: "{{ admin_cli_env + [securedrop_admin, '--force', 'qubesconfig'] }}"
+      changed_when: true
+
+    - name: Read the SSH config written by qubesconfig
+      slurp:
+        src: "{{ admin_home }}/.ssh/config"
+      register: qubesconfig_ssh_config
+
+    - name: Assert that SSH aliases point directly at the staging servers
+      assert:
+        that:
+          - item in (qubesconfig_ssh_config.content | b64decode)
+        fail_msg: "{{ item }} not found in {{ admin_home }}/.ssh/config"
+      loop:
+        - "Host app app-staging"
+        - "Hostname {{ app_ip }}"
+        - "Host mon mon-staging"
+        - "Hostname {{ monitor_ip }}"
+        - "User {{ ssh_user }}"
+        - "ProxyCommand none"
+
+    - name: Read the SecureDrop Workstation config written by qubesconfig
+      slurp:
+        src: "{{ admin_config_path }}/config.json"
+      register: qubesconfig_sdw_config
+
+    - name: Assert that the SecureDrop Workstation config is valid
+      assert:
+        that:
+          - sdw_config.environment == "prod"
+          - sdw_config.submission_key_fpr == submission_key_fpr
+          - sdw_config.hidserv.hostname is match('^[a-z2-7]{56}\\.onion$')
+      vars:
+        sdw_config: "{{ qubesconfig_sdw_config.content | b64decode | from_json }}"
