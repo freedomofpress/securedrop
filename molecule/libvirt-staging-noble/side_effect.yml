@@ -7,6 +7,7 @@
   gather_facts: false
   vars:
     molecule_instance_config: "{{ lookup('env', 'MOLECULE_INSTANCE_CONFIG') }}"
+    repo_root: "{{ playbook_dir }}/../.."
     securedrop_admin: /usr/bin/securedrop-admin
     admin_home: "{{ lookup('env', 'HOME') }}"
     admin_user: "{{ lookup('env', 'USER') }}"
@@ -76,37 +77,6 @@
           securedrop_app_gpg_fingerprint: {{ submission_key_fpr }}
           qube_user: {{ admin_user }}
           qube_home: {{ admin_home }}
-
-    - name: Gather logs and take a backup via the packaged CLI
-      command:
-        argv: "{{ admin_cli_env + [securedrop_admin, '--force', item] }}"
-      loop:
-        - logs
-        - backup
-      changed_when: true
-
-    - name: Look for the artifacts the CLI should have fetched back
-      find:
-        paths: "{{ admin_config_path }}"
-        patterns: "{{ item.pattern }}"
-      register: admin_cli_artifacts
-      loop:
-        - {name: application server logs, pattern: "securedrop-logs-app-*.tar.gz.gpg"}
-        - {name: monitor server logs, pattern: "securedrop-logs-mon-*.tar.gz.gpg"}
-        - {name: backup tarball, pattern: "sd-backup-*.tar.gz"}
-      loop_control:
-        label: "{{ item.name }}"
-
-    - name: Assert that the CLI fetched each artifact back
-      assert:
-        that: item.matched > 0
-        fail_msg: >-
-          No {{ item.item.name }} found in {{ admin_config_path }}
-          (expected {{ item.item.pattern }})
-        success_msg: "{{ item.item.name }}: {{ item.files | map(attribute='path') | join(', ') }}"
-      loop: "{{ admin_cli_artifacts.results }}"
-      loop_control:
-        label: "{{ item.item.name }}"
 
     # qubesconfig refuses to run outside of a Qubes qube, which it detects by
     # the presence of /rw/config/rc.local.
@@ -196,3 +166,68 @@
           - sdw_config.hidserv.hostname is match('^[a-z2-7]{56}\\.onion$')
       vars:
         sdw_config: "{{ qubesconfig_sdw_config.content | b64decode | from_json }}"
+
+    # Run testinfra the way admins do on a workstation (see
+    # devops/scripts/run_prod_testinfra), over the SSH aliases set up above.
+    # This runs before logs and backup, so it sees the servers as converged.
+    - name: Install python3-venv for the testinfra virtualenv
+      become: true
+      apt:
+        name: python3-venv
+        update_cache: true
+
+    - name: Create the testinfra virtualenv
+      command:
+        argv: [python3, -m, venv, admin/.venv3]
+        chdir: "{{ repo_root }}"
+        creates: "{{ repo_root }}/admin/.venv3/bin/activate"
+
+    - name: Install testinfra requirements
+      command:
+        argv: [admin/.venv3/bin/pip, install, -r, admin/requirements-testinfra.txt]
+        chdir: "{{ repo_root }}"
+      changed_when: true
+
+    - name: Run testinfra via run_prod_testinfra
+      command:
+        argv: "{{ admin_cli_env + testinfra_env + testinfra_cmd }}"
+        chdir: "{{ repo_root }}"
+      changed_when: false
+      vars:
+        testinfra_env:
+          - TEST_ENV=staging
+          - SECUREDROP_TARGET_DISTRIBUTION=noble
+        testinfra_cmd:
+          - devops/scripts/run_prod_testinfra
+          - "--junit-xml={{ repo_root }}/junit/testinfra-results.xml"
+
+    - name: Gather logs and take a backup via the packaged CLI
+      command:
+        argv: "{{ admin_cli_env + [securedrop_admin, '--force', item] }}"
+      loop:
+        - logs
+        - backup
+      changed_when: true
+
+    - name: Look for the artifacts the CLI should have fetched back
+      find:
+        paths: "{{ admin_config_path }}"
+        patterns: "{{ item.pattern }}"
+      register: admin_cli_artifacts
+      loop:
+        - {name: application server logs, pattern: "securedrop-logs-app-*.tar.gz.gpg"}
+        - {name: monitor server logs, pattern: "securedrop-logs-mon-*.tar.gz.gpg"}
+        - {name: backup tarball, pattern: "sd-backup-*.tar.gz"}
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Assert that the CLI fetched each artifact back
+      assert:
+        that: item.matched > 0
+        fail_msg: >-
+          No {{ item.item.name }} found in {{ admin_config_path }}
+          (expected {{ item.item.pattern }})
+        success_msg: "{{ item.item.name }}: {{ item.files | map(attribute='path') | join(', ') }}"
+      loop: "{{ admin_cli_artifacts.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"

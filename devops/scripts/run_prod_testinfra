@@ -27,5 +27,13 @@ fi
 
 source ./admin/.venv3/bin/activate
 
+TEST_ENV=${TEST_ENV:-prod}
+
+# Tests marked skip_in_prod only apply to non-prod (e.g. staging) servers
+PYTEST_ARGS=()
+if [ "$TEST_ENV" = "prod" ]; then
+    PYTEST_ARGS+=(-m "not skip_in_prod")
+fi
+
 cd molecule/testinfra
-CI_SD_ENV=${TEST_ENV:-prod} SECUREDROP_TESTINFRA_TARGET_HOST=${TEST_ENV:-prod} py.test -v -n 2 --disable-warnings -m "not skip_in_prod"
+CI_SD_ENV=${TEST_ENV} SECUREDROP_TESTINFRA_TARGET_HOST=${TEST_ENV} py.test -v -n 2 --disable-warnings "${PYTEST_ARGS[@]}" "$@"
