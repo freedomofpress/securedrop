@@ -82,7 +82,7 @@ def test_interface_bookmarks(env: dict[str, str]) -> None:
     assert policies(env)["Bookmarks"] == [
         {"Title": "Source Interface", "URL": f"http://{SOURCE_ONION}", "Placement": "toolbar"},
         {
-            "Title": "Journalist Interface",
+            "Title": "Admin Interface",
             "URL": f"http://{JOURNALIST_ONION}",
             "Placement": "toolbar",
         },
