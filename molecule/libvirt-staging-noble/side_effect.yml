@@ -143,6 +143,46 @@
         - "User {{ ssh_user }}"
         - "ProxyCommand none"
 
+    # Mirror an admin setting up SSH access during install: generate a key and
+    # ssh-copy-id it to the servers. Real admins authenticate ssh-copy-id with
+    # a password; here we use the Vagrant key.
+    - name: Generate an admin SSH key
+      command:
+        argv: [ssh-keygen, -q, -t, rsa, -b, "4096", -N, "", -f, "{{ admin_home }}/.ssh/id_rsa"]
+        creates: "{{ admin_home }}/.ssh/id_rsa"
+
+    - name: Copy the admin SSH key to the servers
+      command:
+        argv:
+          - ssh-copy-id
+          # Without -f, ssh-copy-id's "is the key already installed?" probe
+          # also gets our IdentityFile, logs in with the Vagrant key and skips
+          # installing the new key.
+          - -f
+          - -i
+          - "{{ admin_home }}/.ssh/id_rsa.pub"
+          - -o
+          - "IdentityFile={{ identity_file }}"
+          - -o
+          - StrictHostKeyChecking=accept-new
+          - "{{ ssh_user }}@{{ item }}"
+      loop:
+        - "{{ app_ip }}"
+        - "{{ monitor_ip }}"
+      changed_when: true
+
+    - name: Check that the SSH aliases written by qubesconfig work
+      command:
+        argv: [ssh, -o, BatchMode=yes, "{{ item.alias }}", hostname]
+      register: ssh_alias_hostname
+      failed_when: >-
+        ssh_alias_hostname.rc != 0
+        or ssh_alias_hostname.stdout | trim != item.hostname
+      loop:
+        - {alias: app, hostname: app-staging}
+        - {alias: mon, hostname: mon-staging}
+      changed_when: false
+
     - name: Read the SecureDrop Workstation config written by qubesconfig
       slurp:
         src: "{{ admin_config_path }}/config.json"
