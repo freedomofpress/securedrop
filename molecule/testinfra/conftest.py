@@ -50,9 +50,7 @@ def securedrop_import_testinfra_vars(hostname, with_header=False):
 
     # If the tests are run against a production environment, check local config
     # and override as necessary.
-    prod_filepath = os.path.join(
-        os.path.dirname(__file__), "../../install_files/ansible-base/group_vars/all/site-specific"
-    )
+    prod_filepath = os.path.expanduser("~/.config/securedrop-admin/site-specific")
     if os.path.isfile(prod_filepath):
         with open(prod_filepath) as f:
             prodvars = yaml.safe_load(f)
