@@ -9,8 +9,24 @@ Vars should be placed in `testinfra/vars/<hostname>.yml`.
 import os
 from typing import Any
 
+import paramiko
 import testutils
 import yaml
+
+# Work around upstream bug with `ProxyCommand none`:
+# * https://github.com/pytest-dev/pytest-testinfra/issues/831
+# * https://github.com/freedomofpress/securedrop/issues/7775
+_paramiko_lookup = paramiko.SSHConfig.lookup
+
+
+def _lookup_without_proxycommand_none(self, hostname):
+    options = _paramiko_lookup(self, hostname)
+    if "proxycommand" in options and options["proxycommand"] is None:
+        del options["proxycommand"]
+    return options
+
+
+paramiko.SSHConfig.lookup = _lookup_without_proxycommand_none
 
 # The config tests target staging by default.
 target_host = os.environ.get("SECUREDROP_TESTINFRA_TARGET_HOST", "staging")
