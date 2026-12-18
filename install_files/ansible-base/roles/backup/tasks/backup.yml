@@ -12,15 +12,19 @@
   set_fact:
     backup_filename: "{{ backup_script_result.stdout }}"
 
-- name: Fetch the backup tarball back to the Admin Workstation.
-  synchronize:
-    checksum: yes
-    mode: pull
-    src: /tmp/{{ backup_filename }}
-    dest: "{{ config_path }}/{{ backup_filename }}"
-    use_ssh_args: true
-
-- name: Delete backup tarball from Application Server (to save disk space).
-  file:
-    path: /tmp/{{ backup_filename }}
-    state: absent
+- name: Fetch the backup tarball and always remove it from the server.
+  block:
+    - name: Fetch the backup tarball back to the Admin Workstation.
+      synchronize:
+        checksum: yes
+        mode: pull
+        src: /tmp/{{ backup_filename }}
+        dest: "{{ config_path }}/{{ backup_filename }}"
+        use_ssh_args: true
+  always:
+    # Runs even if the fetch fails, so the tarball (which contains the
+    # onion service private keys) is not left behind in /tmp.
+    - name: Delete backup tarball from Application Server.
+      file:
+        path: /tmp/{{ backup_filename }}
+        state: absent

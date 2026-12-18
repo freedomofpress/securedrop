@@ -45,7 +45,14 @@ def main() -> None:
     tor_hidden_services = "/var/lib/tor/services"
     torrc = "/etc/tor/torrc"
 
-    with tarfile.open(os.path.join(args.dest, backup_filename), "w:gz") as backup:
+    # The tarball contains the onion service private keys, so create it
+    # readable by root only (and refuse to follow a pre-existing path).
+    fd = os.open(
+        os.path.join(args.dest, backup_filename),
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+        0o600,
+    )
+    with os.fdopen(fd, "wb") as f, tarfile.open(fileobj=f, mode="w:gz") as backup:
         backup.add(sd_config)
 
         # If no custom logo has been configured, the file will not exist

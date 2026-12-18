@@ -16,6 +16,9 @@ def test_backup(host):
         # looks like a file path
         assert tarball.endswith(".tar.gz")
         assert host.file(f"/tmp/{tarball}").exists
+        # contains onion service private keys, so must be root-only
+        assert host.file(f"/tmp/{tarball}").mode == 0o600
+        assert host.file(f"/tmp/{tarball}").user == "root"
         # list files in the tarball
         contains = host.run(f"tar -tzf /tmp/{tarball}")
         assert contains.rc == 0
