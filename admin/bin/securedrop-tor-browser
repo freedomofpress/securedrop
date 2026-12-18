@@ -64,7 +64,7 @@ def write_policies() -> None:
     if source := read_onion("source"):
         bookmarks.append(bookmark("Source Interface", f"http://{source}"))
     if journalist := read_onion("journalist"):
-        bookmarks.append(bookmark("Journalist Interface", f"http://{journalist}"))
+        bookmarks.append(bookmark("Admin Interface", f"http://{journalist}"))
     bookmarks.append(bookmark("SecureDrop Documentation", DOCS_URL))
     policies = {"policies": {"DisplayBookmarksToolbar": "always", "Bookmarks": bookmarks}}
 
