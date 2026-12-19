@@ -6,7 +6,7 @@ ENV USER_ID ${USER_ID:-0}
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC apt-get install -y \
                        apache2-dev coreutils vim \
-                       python3-pip python3-all python3-venv virtualenv python3-dev libssl-dev \
+                       python3-pip python3-all python3-venv virtualenv python3-dev libssl-dev libclang-dev \
                        gnupg2 redis-server git curl wget jq \
                        enchant-2 libffi-dev sqlite3 gettext sudo tor basez pkg-config
 

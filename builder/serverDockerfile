@@ -14,6 +14,7 @@ RUN apt-get -y update && apt-get upgrade -y && apt-get install -y \
         inotify-tools \
         libffi-dev \
         libpcre2-dev \
+        libclang-dev \
         libssl-dev \
         make \
         pkg-config \

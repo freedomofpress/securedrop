@@ -33,22 +33,25 @@ impl VerificationHelper for Helper<'_> {
 }
 
 impl DecryptionHelper for Helper<'_> {
-    fn decrypt<D>(
+    fn decrypt(
         &mut self,
         pkesks: &[sequoia_openpgp::packet::PKESK],
         _skesks: &[sequoia_openpgp::packet::SKESK],
         sym_algo: Option<SymmetricAlgorithm>,
-        mut decrypt: D,
-    ) -> sequoia_openpgp::Result<Option<sequoia_openpgp::Fingerprint>>
-    where
-        D: FnMut(SymmetricAlgorithm, &SessionKey) -> bool,
-    {
+        decrypt: &mut dyn FnMut(
+            Option<SymmetricAlgorithm>,
+            &SessionKey,
+        ) -> bool,
+    ) -> sequoia_openpgp::Result<Option<sequoia_openpgp::Cert>> {
         let key = secret_key_from_cert(self.secret)?;
 
         for pkesk in pkesks {
             // Note: this check won't work for messages encrypted with --throw-keyids,
             // but we don't generate any messages that use it.
-            if pkesk.recipient() == &key.keyid() {
+            if pkesk
+                .recipient()
+                .is_some_and(|r| r.aliases(key.key_handle()))
+            {
                 // Decrypt the secret key with the specified passphrase.
                 let mut pair = key
                     .clone()
@@ -57,10 +60,12 @@ impl DecryptionHelper for Helper<'_> {
                 pkesk
                     .decrypt(&mut pair, sym_algo)
                     .map(|(algo, session_key)| decrypt(algo, &session_key));
-                // Return the fingerprint of the key we decrypted with, this is used in
+                // Return the cert we decrypted with, this is used in
                 // conjunction with the intended recipient subpacket (see "Intended Recipient Fingerprint"
-                // in RFC 4880bis) to prevent Surreptitious Forwarding.
-                return Ok(Some(key.fingerprint()));
+                // in RFC 9580) to prevent Surreptitious Forwarding.
+                return Ok(Some(
+                    self.secret.clone().strip_secret_key_material(),
+                ));
             }
         }
 

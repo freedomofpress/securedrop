@@ -251,6 +251,13 @@ start = "2019-03-28"
 end = "2024-04-10"
 notes = "Rust Project member"
 
+[[trusted.anstyle]]
+criteria = "safe-to-run"
+user-id = 6743 # Ed Page (epage)
+start = "2022-05-18"
+end = "2027-12-03"
+notes = "Rust Project member"
+
 [[trusted.anyhow]]
 criteria = "safe-to-deploy"
 user-id = 3618 # David Tolnay (dtolnay)
@@ -270,6 +277,27 @@ criteria = "safe-to-run"
 user-id = 3618 # David Tolnay (dtolnay)
 start = "2019-10-05"
 end = "2027-07-06"
+
+[[trusted.argon2]]
+criteria = "safe-to-deploy"
+user-id = 267 # Tony Arcieri (tarcieri)
+start = "2021-01-29"
+end = "2027-12-03"
+notes = "Rust Project member"
+
+[[trusted.base64ct]]
+criteria = "safe-to-deploy"
+user-id = 267 # Tony Arcieri (tarcieri)
+start = "2021-01-21"
+end = "2027-12-03"
+notes = "Rust Project member"
+
+[[trusted.blake2]]
+criteria = "safe-to-deploy"
+user-id = 267 # Tony Arcieri (tarcieri)
+start = "2020-06-10"
+end = "2027-12-03"
+notes = "Rust Project member"
 
 [[trusted.buffered-reader]]
 criteria = "safe-to-deploy"
@@ -297,6 +325,13 @@ criteria = "safe-to-deploy"
 user-id = 1 # Alex Crichton (alexcrichton)
 start = "2019-03-01"
 end = "2024-04-10"
+notes = "Rust Project member"
+
+[[trusted.clang-sys]]
+criteria = "safe-to-deploy"
+user-id = 36629 # Mads Marquart (madsmtm)
+start = "2026-07-29"
+end = "2027-12-03"
 notes = "Rust Project member"
 
 [[trusted.displaydoc]]
@@ -328,14 +363,14 @@ notes = "Rust Project member"
 
 [[trusted.env_filter]]
 criteria = "safe-to-deploy"
-user-id = 6743
+user-id = 6743 # Ed Page (epage)
 start = "2024-01-19"
 end = "2025-06-02"
 notes = "Rust Project member"
 
 [[trusted.env_logger]]
 criteria = "safe-to-deploy"
-user-id = 6743
+user-id = 6743 # Ed Page (epage)
 start = "2022-11-24"
 end = "2025-06-02"
 notes = "Rust Project member"
@@ -360,6 +395,13 @@ user-id = 1 # Alex Crichton (alexcrichton)
 start = "2019-03-14"
 end = "2024-04-10"
 notes = "Rust Project member"
+
+[[trusted.glob]]
+criteria = "safe-to-deploy"
+user-id = 55123 # rust-lang-owner
+start = "2023-01-06"
+end = "2027-12-03"
+notes = "Rust Project"
 
 [[trusted.hashbrown]]
 criteria = "safe-to-deploy"
@@ -403,6 +445,27 @@ start = "2022-01-22"
 end = "2024-04-10"
 notes = "Rust Project member"
 
+[[trusted.jiff]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:BurntSushi/jiff"
+start = "2026-11-02"
+end = "2027-12-03"
+notes = "Rust Project member"
+
+[[trusted.jiff-core]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:BurntSushi/jiff"
+start = "2026-11-02"
+end = "2027-12-03"
+notes = "Rust Project member"
+
+[[trusted.jiff-static]]
+criteria = "safe-to-deploy"
+trusted-publisher = "github:BurntSushi/jiff"
+start = "2026-11-02"
+end = "2027-12-03"
+notes = "Rust Project member"
+
 [[trusted.lalrpop]]
 criteria = "safe-to-deploy"
 user-id = 1386 # Niko Matsakis (nikomatsakis)
@@ -430,6 +493,13 @@ user-id = 55123 # rust-lang-owner
 start = "2024-08-15"
 end = "2025-05-14"
 notes = "Rust Project role account"
+
+[[trusted.libloading]]
+criteria = "safe-to-deploy"
+user-id = 726 # Simonas Kazlauskas (nagisa)
+start = "2019-06-01"
+end = "2027-12-03"
+notes = "Rust Project member"
 
 [[trusted.linux-raw-sys]]
 criteria = "safe-to-deploy"
@@ -550,6 +620,13 @@ start = "2019-05-04"
 end = "2024-04-10"
 notes = "Rust Project member"
 
+[[trusted.password-hash]]
+criteria = "safe-to-deploy"
+user-id = 267 # Tony Arcieri (tarcieri)
+start = "2021-01-29"
+end = "2027-12-03"
+notes = "Rust Project member"
+
 [[trusted.portable-atomic]]
 criteria = "safe-to-deploy"
 user-id = 33035 # Taiki Endo (taiki-e)
@@ -557,11 +634,18 @@ start = "2022-02-24"
 end = "2025-10-09"
 notes = "Rust Project member"
 
+[[trusted.prettyplease]]
+criteria = "safe-to-deploy"
+user-id = 3618 # David Tolnay (dtolnay)
+start = "2022-01-04"
+end = "2027-12-03"
+notes = "Rust Project member"
+
 [[trusted.proc-macro2]]
 criteria = "safe-to-deploy"
 user-id = 3618 # David Tolnay (dtolnay)
 start = "2019-04-23"
-end = "2024-04-10"
+end = "2027-12-03"
 notes = "Rust Project member"
 
 [[trusted.pyo3]]
@@ -657,6 +741,13 @@ start = "2019-03-30"
 end = "2024-04-10"
 notes = "Rust Project member"
 
+[[trusted.rustc-hash]]
+criteria = "safe-to-deploy"
+user-id = 130181 # nora (Noratrieb)
+start = "2024-11-30"
+end = "2027-12-03"
+notes = "Rust Project member"
+
 [[trusted.rustix]]
 criteria = "safe-to-deploy"
 user-id = 6825 # Dan Gohman (sunfishcode)
@@ -703,8 +794,29 @@ notes = "Sequoia developer"
 criteria = "safe-to-deploy"
 user-id = 33886 # Neal H. Walfield (nwalfield)
 start = "2022-11-18"
-end = "2024-04-10"
+end = "2027-12-03"
 notes = "Sequoia developer"
+
+[[trusted.serde]]
+criteria = "safe-to-deploy"
+user-id = 3618 # David Tolnay (dtolnay)
+start = "2019-03-01"
+end = "2027-12-03"
+notes = "Rust Project member"
+
+[[trusted.serde_core]]
+criteria = "safe-to-deploy"
+user-id = 3618 # David Tolnay (dtolnay)
+start = "2025-09-13"
+end = "2027-12-03"
+notes = "Rust Project member"
+
+[[trusted.serde_derive]]
+criteria = "safe-to-deploy"
+user-id = 3618 # David Tolnay (dtolnay)
+start = "2019-03-01"
+end = "2027-12-03"
+notes = "Rust Project member"
 
 [[trusted.sha1collisiondetection]]
 criteria = "safe-to-deploy"
@@ -731,14 +843,14 @@ notes = "Sequoia developer"
 criteria = "safe-to-deploy"
 user-id = 3618 # David Tolnay (dtolnay)
 start = "2019-03-01"
-end = "2024-04-10"
+end = "2025-05-14"
 notes = "Rust Project member"
 
 [[trusted.syn]]
 criteria = "safe-to-deploy"
 user-id = 3618 # David Tolnay (dtolnay)
 start = "2019-03-01"
-end = "2025-05-14"
+end = "2027-12-03"
 notes = "Rust Project member"
 
 [[trusted.target-lexicon]]
@@ -774,6 +886,13 @@ criteria = "safe-to-deploy"
 user-id = 3618 # David Tolnay (dtolnay)
 start = "2021-10-02"
 end = "2024-04-10"
+notes = "Rust Project member"
+
+[[trusted.unicode-width]]
+criteria = "safe-to-deploy"
+user-id = 1139 # Manish Goregaokar (Manishearth)
+start = "2019-12-05"
+end = "2027-12-03"
 notes = "Rust Project member"
 
 [[trusted.unindent]]

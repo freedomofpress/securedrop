@@ -8,10 +8,11 @@ use sequoia_openpgp::crypto::Password;
 use sequoia_openpgp::parse::{stream::DecryptorBuilder, Parse};
 use sequoia_openpgp::policy::StandardPolicy;
 use sequoia_openpgp::serialize::{
-    stream::{Armorer, Encryptor2 as Encryptor, LiteralWriter, Message},
+    stream::{Armorer, Encryptor, LiteralWriter, Message},
     SerializeInto,
 };
-use sequoia_openpgp::Cert;
+use sequoia_openpgp::types::Features;
+use sequoia_openpgp::{Cert, Profile};
 use std::borrow::Cow;
 use std::fs::File;
 use std::io::{self, BufWriter, Read, Write};
@@ -81,6 +82,13 @@ pub fn generate_source_key_pair(
     email: &str,
 ) -> Result<(String, String, String)> {
     let (cert, _revocation) = CertBuilder::new()
+        // Explicitly generate v4 (RFC 4880) keys rather than v6 (RFC 9580)
+        // ones, since GnuPG doesn't support v6 keys.
+        .set_profile(Profile::RFC4880)?
+        // Only advertise support for SEIPDv1. Sequoia's default also
+        // advertises SEIPDv2, which would cause messages encrypted solely to
+        // source keys to use SEIPDv2, which GnuPG can't decrypt.
+        .set_features(Features::empty().set_seipdv1())?
         .set_cipher_suite(CipherSuite::RSA4k)
         .add_userid(format!("Source Key <{}>", email))
         .set_creation_time(
@@ -220,6 +228,7 @@ pub fn decrypt(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sequoia_openpgp::cert::Preferences;
     use sequoia_openpgp::Cert;
     use tempfile::TempDir;
 
@@ -246,6 +255,45 @@ mod tests {
         assert!(secret_key.contains("Comment: Source Key <foo@example.org>"));
         let cert = Cert::from_str(&secret_key).unwrap();
         assert_eq!(format!("{}", cert.fingerprint()), fingerprint);
+    }
+
+    #[test]
+    fn test_generate_source_key_pair_is_gpg_compatible() {
+        let (public_key, _secret_key, _fingerprint) =
+            generate_source_key_pair(PASSPHRASE, "foo@example.org").unwrap();
+        let cert = Cert::from_str(&public_key).unwrap();
+        // v4 (RFC 4880) keys, not v6 (RFC 9580)
+        for key in cert.keys() {
+            assert_eq!(key.key().version(), 4);
+        }
+        // Only SEIPDv1 is advertised, so messages encrypted to source keys
+        // won't use SEIPDv2
+        let vcert = cert.with_policy(STANDARD_POLICY, None).unwrap();
+        let features = vcert.features().unwrap();
+        assert!(features.supports_seipdv1());
+        assert!(!features.supports_seipdv2());
+
+        // And therefore, encrypted messages use SEIPDv1
+        let tmp_dir = TempDir::new().unwrap();
+        let tmp = tmp_dir.path().join("message.asc");
+        encrypt_message(
+            vec![public_key],
+            SECRET_MESSAGE.to_string(),
+            tmp.clone(),
+            None,
+        )
+        .unwrap();
+        let ciphertext = std::fs::read(tmp).unwrap();
+        let pile =
+            sequoia_openpgp::PacketPile::from_bytes(&ciphertext).unwrap();
+        let seip = pile
+            .children()
+            .find_map(|p| match p {
+                sequoia_openpgp::Packet::SEIP(seip) => Some(seip),
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(seip.version(), 1);
     }
 
     #[test]

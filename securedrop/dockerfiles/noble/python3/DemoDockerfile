@@ -3,7 +3,7 @@ FROM ubuntu:noble
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC apt-get -y install tzdata && \
     apt-get install -y apache2-dev coreutils \
-                       python3-pip python3-all python3-venv virtualenv libpython3-dev libssl-dev \
+                       python3-pip python3-all python3-venv virtualenv libpython3-dev libssl-dev libclang-dev \
                        gnupg2 redis-server git jq \
                        enchant-2 libffi-dev sqlite3 gettext sudo \
                        libdbus-glib-1-2 libgtk2.0-0 libfontconfig1 libxrender1 \
