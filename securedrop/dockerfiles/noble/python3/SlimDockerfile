@@ -15,8 +15,8 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC apt-get install 
 # 2) Run it to install rustup and the rustc/cargo "minimal" toolchain
 # 3) Add `/opt/cargo/bin` to $PATH, which is where cargo & rustc are installed
 ENV RUST_VERSION 1.96.0
-ENV RUSTUP_VERSION 1.29.0
-ENV RUSTUP_INIT_SHA256 4acc9acc76d5079515b46346a485974457b5a79893cfb01112423c89aeb5aa10
+ENV RUSTUP_VERSION 1.29.4
+ENV RUSTUP_INIT_SHA256 dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
 ENV RUSTUP_HOME /opt/rustup
 ENV CARGO_HOME /opt/cargo
 
