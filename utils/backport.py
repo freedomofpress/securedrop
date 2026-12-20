@@ -25,9 +25,12 @@ parser.add_argument(
 parser.add_argument("--skip", default=[], action="append", help="don't cherry-pick these commits")
 args = parser.parse_args()
 
-title = json.loads(
-    subprocess.check_output(["gh", "pr", "view", str(args.pr), "--json", "title"], text=True)
-)["title"]
+pr_data = json.loads(
+    subprocess.check_output(
+        ["gh", "pr", "view", str(args.pr), "--json", "title,headRefName"], text=True
+    )
+)
+title = pr_data["title"]
 commits = json.loads(
     subprocess.check_output(
         ["gh", "api", "--paginate", f"repos/{{owner}}/{{repo}}/pulls/{args.pr}/commits"], text=True
@@ -40,7 +43,11 @@ commits = json.loads(
 commit_hashes = [commit["sha"] for commit in commits if commit["sha"] not in args.skip]
 
 print(f'Backporting {len(commit_hashes)}/{len(commits)} commits from "{title}"')
-branch = f"backport-{args.pr}"
+ci_prefix = next(
+    (prefix for prefix in ("stg-", "l10n-") if pr_data["headRefName"].startswith(prefix)),
+    "",
+)
+branch = f"{ci_prefix}backport-{args.pr}"
 base = f"release/{args.version}"
 remote = args.remote
 if args.fetch:
