@@ -241,6 +241,48 @@ class TestSiteConfig:
         assert validator.validate(Document(myfile))
         assert validator.validate(Document(""))
 
+    @pytest.mark.parametrize(
+        "validator_class",
+        [
+            securedrop_admin.SiteConfig.ValidateRelativePath,
+            securedrop_admin.SiteConfig.ValidateOptionalRelativePath,
+        ],
+    )
+    def test_validate_relative_path(self, validator_class):
+        mydir = dirname(__file__)
+        myfile = basename(__file__)
+        validator = validator_class(mydir)
+        assert validator.validate(Document(myfile))
+        with pytest.raises(ValidationError, match="file does not exist"):
+            validator.validate(Document("NONEXIST"))
+        # Absolute paths are rejected even if the file exists inside basedir
+        with pytest.raises(ValidationError, match="file does not exist"):
+            validator.validate(Document(join(mydir, myfile)))
+
+    def test_validate_relative_path_empty(self):
+        mydir = dirname(__file__)
+        with pytest.raises(ValidationError):
+            securedrop_admin.SiteConfig.ValidateRelativePath(mydir).validate(Document(""))
+        assert securedrop_admin.SiteConfig.ValidateOptionalRelativePath(mydir).validate(
+            Document("")
+        )
+
+    @pytest.mark.parametrize(
+        "var",
+        [
+            "securedrop_app_gpg_public_key",
+            "ossec_alert_gpg_public_key",
+            "journalist_alert_gpg_public_key",
+        ],
+    )
+    def test_gpg_public_keys_must_be_relative(self, var):
+        shutil.copy(join("tests", "files", "test_journalist_key.pub"), CONFIG_DIR)
+        site_config = securedrop_admin.SiteConfig()
+        config = {var: "test_journalist_key.pub"}
+        assert site_config.clean_config(config) == config
+        with pytest.raises(ValidationError, match="file does not exist"):
+            site_config.clean_config({var: join(CONFIG_DIR, "test_journalist_key.pub")})
+
     def test_validate_yes_no(self):
         validator = securedrop_admin.SiteConfig.ValidateYesNo()
         with pytest.raises(ValidationError):
