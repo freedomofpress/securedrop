@@ -26,6 +26,17 @@
       - "ANSIBLE_PRIVATE_KEY_FILE={{ identity_file }}"
 
   tasks:
+    # Record the CI host's disk size and usage, to help debug out of space errors
+    - name: Check disk usage on the CI host
+      command:
+        argv: [df, -h, /]
+      register: ci_host_disk_usage
+      changed_when: false
+
+    - name: Show disk usage on the CI host
+      debug:
+        var: ci_host_disk_usage.stdout_lines
+
     - name: Read the instance config written by molecule create
       set_fact:
         instance_conf: "{{ lookup('file', molecule_instance_config) | from_yaml }}"
@@ -184,7 +195,7 @@
 
     - name: Install testinfra requirements
       command:
-        argv: [admin/.venv3/bin/pip, install, -r, admin/requirements-testinfra.txt]
+        argv: [admin/.venv3/bin/pip, install, --no-cache-dir, -r, admin/requirements-testinfra.txt]
         chdir: "{{ repo_root }}"
       changed_when: true
 
