@@ -38,6 +38,7 @@ def test_apparmor_apache_exact_capabilities(host):
 tor_capabilities = ["setgid"]
 
 
+@pytest.mark.mitigates("MITIG1")
 @pytest.mark.parametrize("cap", tor_capabilities)
 def test_apparmor_tor_capabilities(host, cap):
     """check for exact list of expected app-armor capabilities for Tor"""
@@ -45,6 +46,7 @@ def test_apparmor_tor_capabilities(host, cap):
     assert cap in c.stdout
 
 
+@pytest.mark.mitigates("MITIG1")
 def test_apparmor_tor_exact_capabilities(host):
     """ensure no extra capabilities are defined for Tor"""
     c = host.check_output("grep -ic capability " "/etc/apparmor.d/usr.sbin.tor")
@@ -61,6 +63,7 @@ def test_apparmor_ensure_not_disabled(host):
         assert not folder.exists
 
 
+@pytest.mark.mitigates("MITIG1", "MITIG2")
 @pytest.mark.parametrize(
     "aa_enforced",
     [

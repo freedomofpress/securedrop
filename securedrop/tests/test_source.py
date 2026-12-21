@@ -980,6 +980,7 @@ def test_login_with_invalid_codename(source_app):
         assert "Invalid input." in text
 
 
+@pytest.mark.mitigates("MITIG17")
 def test_source_session_expiration(source_app):
     with source_app.test_client() as app:
         # Given a source user who logs in
