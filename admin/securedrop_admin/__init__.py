@@ -199,15 +199,32 @@ class SiteConfig:
             self.basedir = basedir
             super().__init__()
 
+        def build_path(self, text: str) -> str:
+            return os.path.join(self.basedir, text)
+
         def validate(self, document: Document) -> bool:
             if document.text == "":
                 raise ValidationError(message="an existing file name is required")
-            path = os.path.join(self.basedir, document.text)
+            path = self.build_path(document.text)
             if os.path.exists(path):
                 return True
             raise ValidationError(message=path + " file does not exist")
 
     class ValidateOptionalPath(ValidatePath):
+        def validate(self, document: Document) -> bool:
+            if document.text == "":
+                return True
+            return super().validate(document)
+
+    class ValidateRelativePath(ValidatePath):
+        """For files that Ansible looks up as "{{ config_path }}/{{ value }}"."""
+
+        def build_path(self, text: str) -> str:
+            # Concatenate like Ansible does; os.path.join() would discard
+            # basedir if given an absolute path.
+            return f"{self.basedir}/{text}"
+
+    class ValidateOptionalRelativePath(ValidateRelativePath):
         def validate(self, document: Document) -> bool:
             if document.text == "":
                 return True
@@ -386,7 +403,7 @@ class SiteConfig:
                 "SecureDrop.asc",
                 str,
                 "Local filepath to public key for " + "SecureDrop Application GPG public key",
-                SiteConfig.ValidatePath(CONFIG_PATH),
+                SiteConfig.ValidateRelativePath(CONFIG_PATH),
                 None,
                 lambda config: True,
             ),
@@ -450,7 +467,7 @@ class SiteConfig:
                 "ossec.pub",
                 str,
                 "Local filepath to OSSEC alerts GPG public key",
-                SiteConfig.ValidatePath(CONFIG_PATH),
+                SiteConfig.ValidateRelativePath(CONFIG_PATH),
                 None,
                 lambda config: True,
             ),
@@ -477,7 +494,7 @@ class SiteConfig:
                 "",
                 str,
                 "Local filepath to journalist alerts GPG public key (optional)",
-                SiteConfig.ValidateOptionalPath(CONFIG_PATH),
+                SiteConfig.ValidateOptionalRelativePath(CONFIG_PATH),
                 None,
                 lambda config: True,
             ),
@@ -640,7 +657,7 @@ class SiteConfig:
         for public_key, fingerprint in keys:
             if self.config[public_key] == "" and self.config[fingerprint] == "":
                 continue
-            public_key = os.path.join(CONFIG_PATH, self.config[public_key])
+            public_key = f"{CONFIG_PATH}/{self.config[public_key]}"
             fingerprint = self.config[fingerprint]
             try:
                 sdlog.debug(
