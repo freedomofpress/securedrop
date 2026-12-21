@@ -208,8 +208,14 @@
         testinfra_env:
           - TEST_ENV=staging
           - SECUREDROP_TARGET_DISTRIBUTION=noble
+          # Don't override test vars from site-specific (see conftest.py)
+          - SD_STAGING_CI=true
         testinfra_cmd:
           - devops/scripts/run_prod_testinfra
+          # Run serially (overriding the script's -n 2): some staging-only
+          # tests restart Apache, failing tests running on another worker.
+          - -n
+          - "0"
           - "--junit-xml={{ repo_root }}/junit/testinfra-results.xml"
 
     - name: Gather logs and take a backup via the packaged CLI
