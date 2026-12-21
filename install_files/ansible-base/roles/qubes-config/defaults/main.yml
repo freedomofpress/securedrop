@@ -1,6 +1,7 @@
 ---
-# Home dir in Debian qube
-qube_home: "/home/user"
+# User and home dir in Debian qube
+qube_user: "user"
+qube_home: "/home/{{ qube_user }}"
 
 # Directory containing Ansible config, including site-specific customizations.
 qube_config_ansible_base: "{{ role_path }}/../.."

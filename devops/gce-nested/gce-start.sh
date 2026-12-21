@@ -42,6 +42,7 @@ function create_sd_ci_gce_instance() {
           --network securedropci \
           --subnet ci-subnet \
           --boot-disk-type=pd-ssd \
+          --boot-disk-size=50GB \
           --machine-type="${GCLOUD_MACHINE_TYPE}" \
           --metadata "ssh-keys=${SSH_USER_NAME}:$(cat $SSH_PUBKEY)" \
           --instance-termination-action=DELETE \

@@ -7,8 +7,12 @@
   gather_facts: false
   vars:
     molecule_instance_config: "{{ lookup('env', 'MOLECULE_INSTANCE_CONFIG') }}"
+    repo_root: "{{ playbook_dir }}/../.."
     securedrop_admin: /usr/bin/securedrop-admin
     admin_home: "{{ lookup('env', 'HOME') }}"
+    admin_user: "{{ lookup('env', 'USER') }}"
+    # Fingerprint of test_journalist_key.pub, as in group_vars/staging.yml
+    submission_key_fpr: 65A1B5FF195B56353CC63DFFCC40EF1228271441
     admin_config_path: "{{ admin_home }}/.config/securedrop-admin"
     # Reset environment variables so we're mimicking the packaged environment
     # and not this playbook.
@@ -22,6 +26,17 @@
       - "ANSIBLE_PRIVATE_KEY_FILE={{ identity_file }}"
 
   tasks:
+    # Record the CI host's disk size and usage, to help debug out of space errors
+    - name: Check disk usage on the CI host
+      command:
+        argv: [df, -h, /]
+      register: ci_host_disk_usage
+      changed_when: false
+
+    - name: Show disk usage on the CI host
+      debug:
+        var: ci_host_disk_usage.stdout_lines
+
     - name: Read the instance config written by molecule create
       set_fact:
         instance_conf: "{{ lookup('file', molecule_instance_config) | from_yaml }}"
@@ -65,6 +80,143 @@
           ssh_users: {{ ssh_user }}
           config_path: {{ admin_config_path }}
           ansible_ssh_private_key_file: {{ identity_file }}
+          # Needed by qubesconfig
+          admin_ip: 127.0.0.1
+          app_hostname: app-staging
+          monitor_hostname: mon-staging
+          enable_ssh_over_tor: false
+          securedrop_app_gpg_fingerprint: {{ submission_key_fpr }}
+          qube_user: {{ admin_user }}
+          qube_home: {{ admin_home }}
+
+    # qubesconfig refuses to run outside of a Qubes qube, which it detects by
+    # the presence of /rw/config/rc.local.
+    - name: Pretend to be a Qubes qube for qubesconfig
+      become: true
+      file:
+        path: "{{ item.path }}"
+        state: "{{ item.state }}"
+        mode: "0755"
+      loop:
+        - {path: /rw/config, state: directory}
+        - {path: /rw/config/rc.local, state: touch}
+
+    - name: Configure the admin environment via the packaged CLI
+      command:
+        argv: "{{ admin_cli_env + [securedrop_admin, '--force', 'qubesconfig'] }}"
+      changed_when: true
+
+    - name: Read the SSH config written by qubesconfig
+      slurp:
+        src: "{{ admin_home }}/.ssh/config"
+      register: qubesconfig_ssh_config
+
+    - name: Assert that SSH aliases point directly at the staging servers
+      assert:
+        that:
+          - item in (qubesconfig_ssh_config.content | b64decode)
+        fail_msg: "{{ item }} not found in {{ admin_home }}/.ssh/config"
+      loop:
+        - "Host app app-staging"
+        - "Hostname {{ app_ip }}"
+        - "Host mon mon-staging"
+        - "Hostname {{ monitor_ip }}"
+        - "User {{ ssh_user }}"
+        - "ProxyCommand none"
+
+    # Mirror an admin setting up SSH access during install: generate a key and
+    # ssh-copy-id it to the servers. Real admins authenticate ssh-copy-id with
+    # a password; here we use the Vagrant key.
+    - name: Generate an admin SSH key
+      command:
+        argv: [ssh-keygen, -q, -t, rsa, -b, "4096", -N, "", -f, "{{ admin_home }}/.ssh/id_rsa"]
+        creates: "{{ admin_home }}/.ssh/id_rsa"
+
+    - name: Copy the admin SSH key to the servers
+      command:
+        argv:
+          - ssh-copy-id
+          # Without -f, ssh-copy-id's "is the key already installed?" probe
+          # also gets our IdentityFile, logs in with the Vagrant key and skips
+          # installing the new key.
+          - -f
+          - -i
+          - "{{ admin_home }}/.ssh/id_rsa.pub"
+          - -o
+          - "IdentityFile={{ identity_file }}"
+          - -o
+          - StrictHostKeyChecking=accept-new
+          - "{{ ssh_user }}@{{ item }}"
+      loop:
+        - "{{ app_ip }}"
+        - "{{ monitor_ip }}"
+      changed_when: true
+
+    - name: Check that the SSH aliases written by qubesconfig work
+      command:
+        argv: [ssh, -o, BatchMode=yes, "{{ item.alias }}", hostname]
+      register: ssh_alias_hostname
+      failed_when: >-
+        ssh_alias_hostname.rc != 0
+        or ssh_alias_hostname.stdout | trim != item.hostname
+      loop:
+        - {alias: app, hostname: app-staging}
+        - {alias: mon, hostname: mon-staging}
+      changed_when: false
+
+    - name: Read the SecureDrop Workstation config written by qubesconfig
+      slurp:
+        src: "{{ admin_config_path }}/config.json"
+      register: qubesconfig_sdw_config
+
+    - name: Assert that the SecureDrop Workstation config is valid
+      assert:
+        that:
+          - sdw_config.environment == "prod"
+          - sdw_config.submission_key_fpr == submission_key_fpr
+          - sdw_config.hidserv.hostname is match('^[a-z2-7]{56}\\.onion$')
+      vars:
+        sdw_config: "{{ qubesconfig_sdw_config.content | b64decode | from_json }}"
+
+    # Run testinfra the way admins do on a workstation (see
+    # devops/scripts/run_prod_testinfra), over the SSH aliases set up above.
+    # This runs before logs and backup, so it sees the servers as converged.
+    - name: Install python3-venv for the testinfra virtualenv
+      become: true
+      apt:
+        name: python3-venv
+        update_cache: true
+
+    - name: Create the testinfra virtualenv
+      command:
+        argv: [python3, -m, venv, admin/.venv3]
+        chdir: "{{ repo_root }}"
+        creates: "{{ repo_root }}/admin/.venv3/bin/activate"
+
+    - name: Install testinfra requirements
+      command:
+        argv: [admin/.venv3/bin/pip, install, --no-cache-dir, -r, admin/requirements-testinfra.txt]
+        chdir: "{{ repo_root }}"
+      changed_when: true
+
+    - name: Run testinfra via run_prod_testinfra
+      command:
+        argv: "{{ admin_cli_env + testinfra_env + testinfra_cmd }}"
+        chdir: "{{ repo_root }}"
+      changed_when: false
+      vars:
+        testinfra_env:
+          - TEST_ENV=staging
+          - SECUREDROP_TARGET_DISTRIBUTION=noble
+          # Don't override test vars from site-specific (see conftest.py)
+          - SD_STAGING_CI=true
+        testinfra_cmd:
+          - devops/scripts/run_prod_testinfra
+          # Run serially (overriding the script's -n 2): some staging-only
+          # tests restart Apache, failing tests running on another worker.
+          - -n
+          - "0"
+          - "--junit-xml={{ repo_root }}/junit/testinfra-results.xml"
 
     - name: Gather logs and take a backup via the packaged CLI
       command:

@@ -49,9 +49,12 @@ def securedrop_import_testinfra_vars(hostname, with_header=False):
     )
 
     # If the tests are run against a production environment, check local config
-    # and override as necessary.
+    # and override as necessary. Staging CI also writes a site-specific file
+    # for securedrop-admin, but its app_ip/monitor_ip are the addresses used
+    # for SSH (eth0), not the ones the servers use for each other (eth1), so
+    # it opts out and relies on vars/staging.yml.
     prod_filepath = os.path.expanduser("~/.config/securedrop-admin/site-specific")
-    if os.path.isfile(prod_filepath):
+    if os.environ.get("SD_STAGING_CI") != "true" and os.path.isfile(prod_filepath):
         with open(prod_filepath) as f:
             prodvars = yaml.safe_load(f)
 

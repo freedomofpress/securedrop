@@ -39,8 +39,8 @@
     state: directory
     path: "{{ qube_home }}/.ssh"
     mode: "0700"
-    owner: user
-    group: user
+    owner: "{{ qube_user }}"
+    group: "{{ qube_user }}"
 
 - name: Create SSH alias
   become: true
@@ -48,8 +48,8 @@
     src: ssh_config.j2
     dest: "{{ item }}"
     mode: "0600"
-    owner: user
-    group: user
+    owner: "{{ qube_user }}"
+    group: "{{ qube_user }}"
   vars:
     # Make the configured hostnames easily available to the Jinja template.
     # An explicit dictionary is necessary only because the unabbreviated key
