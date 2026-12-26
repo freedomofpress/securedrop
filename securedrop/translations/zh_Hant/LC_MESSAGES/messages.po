@@ -4,20 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2017.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: SecureDrop 0.3.12\n"
-"Report-Msgid-Bugs-To: securedrop@freedom.press\n"
-"POT-Creation-Date: 2017-09-02 07:28+0000\n"
-"PO-Revision-Date: 2025-07-15 07:37+0000\n"
-"Last-Translator: Meng Pang Wang <mengpangwang@gmail.com>\n"
-"Language-Team: Chinese (Traditional Han script) <https://weblate.securedrop.org/projects/securedrop/securedrop/zh_Hant/>\n"
-"Language: zh_Hant\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.11.1\n"
-"Generated-By: Babel 2.4.0\n"
+msgstr "Project-Id-Version: SecureDrop 0.3.12\nReport-Msgid-Bugs-To: securedrop@freedom.press\nPOT-Creation-Date: 2017-09-02 07:28+0000\nPO-Revision-Date: 2026-12-26 07:46+0000\nLast-Translator: Meng Pang Wang <mengpangwang@gmail.com>\nLanguage-Team: Chinese (Traditional Han script) <https://weblate.securedrop.org/projects/securedrop/securedrop/zh_Hant/>\nLanguage: zh_Hant\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: Weblate 2026.12.2\nGenerated-By: Babel 2.4.0\n"
 
 msgid "Name too long"
 msgstr "名稱過長"
@@ -180,7 +167,7 @@ msgid "Your 2FA details are invalid - please contact an administrator to reset t
 msgstr "雙因子驗證無效，請聯絡管理員以重新設定。"
 
 msgid "Please check your credentials. If you are using a two-factor mobile app or security key, wait for a new code before trying again."
-msgstr ""
+msgstr "請確認您的憑證。如果您有使用雙因素驗證應用程式或安全金鑰，請等待新的驗證碼產生後再試一次。"
 
 msgid "The item has been deleted."
 msgid_plural "{num} items have been deleted."
@@ -413,7 +400,7 @@ msgid "Can't scan the barcode? You can manually pair FreeOTP with this account b
 msgstr "無法掃描條碼？您可以輸入以下雙重驗證密鑰以便手動配對 FreeOTP 和您的 SecureDrop 帳號："
 
 msgid "<strong>Critical:</strong>&nbsp;&nbsp;The operating system used by your SecureDrop servers has reached its end-of-life. A manual update is required to re-enable the Source Interface and remain safe. Please contact your administrator. <a href=\"https://securedrop.org/noble-eol\" rel=\"noreferrer\">Learn More</a>"
-msgstr ""
+msgstr "<strong>重要警示：</strong>&nbsp;&nbsp;您的 SecureDrop 伺服器所使用的作業系統已終止支援。您必須手動更新以重新啟用線人介面並保障您的安全。請聯繫您的系統管理員。 <a href=\"https://securedrop.org/noble-eol\" rel=\"noreferrer\">Learn More</a>"
 
 msgid "Navigation"
 msgstr "導覽"
@@ -917,7 +904,7 @@ msgid "<strong>It is recommended to use Tor Browser to access SecureDrop:</stron
 msgstr "<strong>高度建議用 Tor 瀏覽器來訪問 SecureDrop :</strong> <a class=\"recommend-tor\" href=\"{tor_browser_url}\"> 學習如何安裝 Tor</a>，或忽略這則警告繼續操作。"
 
 msgid "<strong>It is recommended you use the desktop version of Tor Browser to access SecureDrop, as Tor Browser for Android does not provide the same level of security and anonymity as the desktop version.</strong> <a class=\"recommend-tor\" aria-label=\"Learn how to install Tor Browser\" href=\"{tor_browser_url}\" >Learn how to install it</a>, or ignore this warning to continue."
-msgstr ""
+msgstr "<strong>建議您使用桌面版本的 Tor 瀏覽器來存取 SecureDrop，因為 Android 版本的 Tor 瀏覽器無法提供與桌面版相同等級的安全性及匿名性。</strong> <a class=\"recommend-tor\" aria-label=\"Learn how to install Tor Browser\" href=\"{tor_browser_url}\" >了解如何安裝</a>，或忽略此警告並繼續。"
 
 msgid "{} logo"
 msgstr "{} 圖示"
