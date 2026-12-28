@@ -41,7 +41,7 @@ class SubmissionForm(FlaskForm):
     antispam = StringField(id="text", name="text")
 
     def validate_msg(self, field: wtforms.Field) -> None:
-        if len(field.data) > Submission.MAX_MESSAGE_LEN:
+        if field.data and len(field.data) > Submission.MAX_MESSAGE_LEN:
             message = gettext("Message text too long.")
             if InstanceConfig.get_default().allow_document_uploads:
                 message = "{} {}".format(
