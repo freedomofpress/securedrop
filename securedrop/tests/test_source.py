@@ -535,6 +535,17 @@ def test_submit_empty_message(source_app):
         assert "You must enter a message or choose a file to submit." in text
 
 
+def test_submit_without_msg_field(source_app):
+    with source_app.test_client() as app:
+        new_codename(app, session)
+        resp = app.post(
+            url_for("main.submit"), data=dict(fh=(StringIO(""), "")), follow_redirects=True
+        )
+        assert resp.status_code == 200
+        text = resp.data.decode("utf-8")
+        assert "You must enter a message or choose a file to submit." in text
+
+
 def test_submit_big_message(source_app):
     """
     Test the message size limit.

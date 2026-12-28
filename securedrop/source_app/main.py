@@ -213,7 +213,7 @@ def make_blueprint(config: SecureDropConfig) -> Blueprint:
                     flash_msg("error", None, error)
             return redirect(url_for("main.lookup"))
 
-        msg = request.form["msg"]
+        msg = request.form.get("msg", "")
         fh = None
         if allow_document_uploads and "fh" in request.files:
             fh = request.files["fh"]
