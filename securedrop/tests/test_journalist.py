@@ -3,9 +3,12 @@ import binascii
 import logging
 import os
 import random
+import sqlite3
 import time
 import zipfile
 from base64 import b64decode
+from contextlib import closing
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import call, patch
@@ -35,6 +38,7 @@ from models import (
 )
 from passphrases import PassphraseGenerator
 from source_user import create_source_user
+from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.sql.expression import func
@@ -3965,6 +3969,48 @@ def test_col_process_successfully_deletes_multiple_sources(
     remaining_sources = Source.query.all()
     assert len(remaining_sources) == 1
     assert remaining_sources[0].uuid == source_3.uuid
+
+
+@pytest.mark.parametrize("lock", ["read", "write"])
+def test_purge_deleted_sources_recovers_from_locked_database(
+    journalist_app, app_storage, caplog, lock
+):
+    """If another process uses the database, sources can't be purged. The database must not stay
+    locked after that, and the next pass must purge the sources."""
+    sources = [utils.db_helper.init_source(app_storage)[0] for _ in range(2)]
+    source_uuids = [source.uuid for source in sources]
+    for source in sources:
+        source.deleted_at = datetime.now(UTC)
+    db.session.commit()
+
+    # Fail immediately instead of waiting for the lock
+    @event.listens_for(db.engine, "connect")
+    def disable_busy_timeout(connection, _connection_record):
+        connection.execute("PRAGMA busy_timeout = 0")
+
+    with closing(
+        sqlite3.connect(db.engine.url.database, timeout=0, isolation_level=None)
+    ) as other_process:
+        if lock == "read":
+            # The DELETE succeeds, but the COMMIT fails
+            other_process.execute("BEGIN")
+            other_process.execute("SELECT * FROM sources").fetchall()
+        else:
+            # The DELETE fails
+            other_process.execute("BEGIN IMMEDIATE")
+
+        journalist_app_module.utils.purge_deleted_sources()
+        for source_uuid in source_uuids:
+            assert f"Error deleting source {source_uuid}" in caplog.text
+        other_process.execute("ROLLBACK")
+
+        # This fails if the first pass still has a lock
+        other_process.execute("BEGIN EXCLUSIVE")
+        assert other_process.execute("SELECT count(*) FROM sources").fetchone() == (2,)
+        other_process.execute("ROLLBACK")
+
+    journalist_app_module.utils.purge_deleted_sources()
+    assert Source.query.count() == 0
 
 
 def test_col_process_successfully_stars_sources(

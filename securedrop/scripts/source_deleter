@@ -12,6 +12,7 @@ import time
 sys.path.insert(0, "/var/www/securedrop")
 
 import journalist_app
+from db import db
 from sdconfig import SecureDropConfig
 
 
@@ -33,8 +34,12 @@ def parse_args():
 def purge_deleted_sources():
     try:
         journalist_app.utils.purge_deleted_sources()
-    except Exception as e:
-        logging.info(f"Error purging deleted sources: {e}")
+    except Exception:
+        logging.exception("Error purging deleted sources")
+    finally:
+        # The app context stays open while the script runs, so the session isn't removed
+        # automatically. Start each pass with a new one.
+        db.session.remove()
 
 
 def main():
