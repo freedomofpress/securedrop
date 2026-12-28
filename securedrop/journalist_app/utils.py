@@ -401,14 +401,24 @@ def purge_deleted_sources() -> None:
     """
     Deletes all Sources with a non-null `deleted_at` attribute.
     """
-    sources = Source.query.filter(Source.deleted_at.isnot(None)).order_by(Source.deleted_at).all()
+    # Only get the values we need. Source objects are loaded again after each commit or rollback,
+    # which can fail as well if the database is locked.
+    sources = (
+        db.session.query(Source.uuid, Source.filesystem_id)
+        .filter(Source.deleted_at.isnot(None))
+        .order_by(Source.deleted_at)
+        .all()
+    )
     if sources:
         current_app.logger.info("Purging deleted sources (%s)", len(sources))
-    for source in sources:
+    for source_uuid, filesystem_id in sources:
         try:
-            delete_collection(source.filesystem_id)
+            delete_collection(filesystem_id)
         except Exception as e:
-            current_app.logger.error("Error deleting source %s: %s", source.uuid, e)
+            # Without a rollback, a failed commit keeps the database locked, and a failed flush
+            # makes all later queries in this session fail.
+            db.session.rollback()
+            current_app.logger.error("Error deleting source %s: %s", source_uuid, e)
 
 
 def set_name(user: Journalist, first_name: str | None, last_name: str | None) -> None:
